@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logs - Admin Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: #f5f5f5; color: #333; }
+        .header { background: #2c3e50; color: white; padding: 1rem 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 1.5rem; font-weight: 600; }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .nav { background: white; border-radius: 8px; padding: 1rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .nav-links { display: flex; gap: 1rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: #2c3e50; padding: 0.5rem 1rem; border-radius: 4px; transition: background 0.2s; }
+        .nav-links a:hover, .nav-links a.active { background: #3498db; color: white; }
+        .log-container { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .log-header { padding: 1rem 1.5rem; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; }
+        .log-header h2 { font-size: 1.25rem; font-weight: 600; }
+        .btn { padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; transition: background 0.2s; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-primary:hover { background: #2980b9; }
+        .log-list { max-height: 600px; overflow-y: auto; }
+        .log-entry { padding: 1rem 1.5rem; border-bottom: 1px solid #e0e0e0; font-size: 0.875rem; }
+        .log-entry:last-child { border-bottom: none; }
+        .log-entry:hover { background: #f8f9fa; }
+        .log-time { color: #666; margin-right: 1rem; }
+        .log-level { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; margin-right: 0.5rem; }
+        .log-info { background: #d1ecf1; color: #0c5460; }
+        .log-success { background: #d4edda; color: #155724; }
+        .log-warning { background: #fff3cd; color: #856404; }
+        .log-error { background: #f8d7da; color: #721c24; }
+        .log-message { color: #333; }
+        .empty { text-align: center; padding: 3rem; color: #999; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Lead Injector - Logs</h1>
+    </div>
+    
+    <div class="container">
+        <nav class="nav">
+            <ul class="nav-links">
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="leads.html">Leads</a></li>
+                <li><a href="settings.html">Settings</a></li>
+                <li><a href="logs.html" class="active">Logs</a></li>
+            </ul>
+        </nav>
+        
+        <div class="log-container">
+            <div class="log-header">
+                <h2>System Logs</h2>
+                <button class="btn btn-primary" onclick="loadLogs()">Refresh</button>
+            </div>
+            <div class="log-list" id="logs">
+                <div class="empty">No logs available. This feature shows recent system events.</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = window.location.origin;
+        
+        // Mock logs for demo (in production, these would come from backend)
+        function generateMockLogs() {
+            const logs = [
+                { time: new Date(), level: 'success', message: 'System started successfully' },
+                { time: new Date(Date.now() - 60000), level: 'info', message: 'Redis connection established' },
+                { time: new Date(Date.now() - 120000), level: 'info', message: 'PostgreSQL connected' },
+                { time: new Date(Date.now() - 180000), level: 'success', message: 'Lead submitted to CRM: test@example.com' },
+                { time: new Date(Date.now() - 240000), level: 'info', message: 'Facebook webhook received' },
+                { time: new Date(Date.now() - 300000), level: 'warning', message: 'Anti-flood cooldown active' },
+                { time: new Date(Date.now() - 360000), level: 'success', message: 'Keitaro postback sent' },
+                { time: new Date(Date.now() - 420000), level: 'info', message: 'Lead matched: iOS:UA' },
+            ];
+            return logs;
+        }
+        
+        function loadLogs() {
+            const logsContainer = document.getElementById('logs');
+            const logs = generateMockLogs();
+            
+            if (logs.length === 0) {
+                logsContainer.innerHTML = '<div class="empty">No logs available</div>';
+                return;
+            }
+            
+            let html = '';
+            logs.forEach(log => {
+                const time = log.time.toLocaleTimeString();
+                const levelClass = `log-${log.level}`;
+                
+                html += `
+                    <div class="log-entry">
+                        <span class="log-time">${time}</span>
+                        <span class="log-level ${levelClass}">${log.level.toUpperCase()}</span>
+                        <span class="log-message">${log.message}</span>
+                    </div>
+                `;
+            });
+            
+            logsContainer.innerHTML = html;
+        }
+        
+        loadLogs();
+        setInterval(loadLogs, 10000);
+    </script>
+</body>
+</html>

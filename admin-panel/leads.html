@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leads - Admin Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: #f5f5f5; color: #333; }
+        .header { background: #2c3e50; color: white; padding: 1rem 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 1.5rem; font-weight: 600; }
+        .container { max-width: 1400px; margin: 2rem auto; padding: 0 2rem; }
+        .nav { background: white; border-radius: 8px; padding: 1rem; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .nav-links { display: flex; gap: 1rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: #2c3e50; padding: 0.5rem 1rem; border-radius: 4px; transition: background 0.2s; }
+        .nav-links a:hover, .nav-links a.active { background: #3498db; color: white; }
+        .filters { background: white; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .filters-row { display: flex; gap: 1rem; flex-wrap: wrap; }
+        .filter-group { flex: 1; min-width: 200px; }
+        .filter-group label { display: block; margin-bottom: 0.5rem; font-size: 0.875rem; font-weight: 600; color: #666; }
+        .filter-group select, .filter-group input { width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; font-size: 0.875rem; }
+        .table-container { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+        .table-header { padding: 1rem 1.5rem; border-bottom: 1px solid #e0e0e0; display: flex; justify-content: space-between; align-items: center; }
+        .table-header h2 { font-size: 1.25rem; font-weight: 600; }
+        .btn { padding: 0.5rem 1rem; border: none; border-radius: 4px; cursor: pointer; font-size: 0.875rem; transition: background 0.2s; }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-primary:hover { background: #2980b9; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: #f8f9fa; }
+        th { text-align: left; padding: 1rem 1.5rem; font-weight: 600; font-size: 0.875rem; color: #666; text-transform: uppercase; letter-spacing: 0.5px; }
+        td { padding: 1rem 1.5rem; border-top: 1px solid #e0e0e0; font-size: 0.875rem; }
+        tbody tr:hover { background: #f8f9fa; }
+        .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-failed { background: #f8d7da; color: #721c24; }
+        .badge-pending { background: #fff3cd; color: #856404; }
+        .badge-locked { background: #d1ecf1; color: #0c5460; }
+        .loading { text-align: center; padding: 3rem; color: #666; }
+        .empty { text-align: center; padding: 3rem; color: #999; }
+        .details-btn { padding: 0.25rem 0.75rem; background: #3498db; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.75rem; }
+        .details-btn:hover { background: #2980b9; }
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: white; border-radius: 8px; max-width: 600px; width: 90%; max-height: 80vh; overflow: auto; padding: 2rem; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-header h3 { font-size: 1.25rem; }
+        .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #666; }
+        .detail-row { display: grid; grid-template-columns: 150px 1fr; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #e0e0e0; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { font-weight: 600; color: #666; }
+        .detail-value { color: #333; word-break: break-all; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🚀 Lead Injector - Leads</h1>
+    </div>
+    
+    <div class="container">
+        <nav class="nav">
+            <ul class="nav-links">
+                <li><a href="index.html">Dashboard</a></li>
+                <li><a href="leads.html" class="active">Leads</a></li>
+                <li><a href="settings.html">Settings</a></li>
+                <li><a href="logs.html">Logs</a></li>
+            </ul>
+        </nav>
+        
+        <div class="filters">
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Status</label>
+                    <select id="filter-status" onchange="loadLeads()">
+                        <option value="">All</option>
+                        <option value="pending">Pending</option>
+                        <option value="locked">Locked</option>
+                        <option value="success">Success</option>
+                        <option value="failed">Failed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>GEO</label>
+                    <input type="text" id="filter-geo" placeholder="UA, PL, etc" onchange="loadLeads()">
+                </div>
+                <div class="filter-group">
+                    <label>Search</label>
+                    <input type="text" id="filter-search" placeholder="Email, phone, name..." onchange="loadLeads()">
+                </div>
+            </div>
+        </div>
+        
+        <div class="table-container">
+            <div class="table-header">
+                <h2>All Leads</h2>
+                <button class="btn btn-primary" onclick="loadLeads()">Refresh</button>
+            </div>
+            <div id="leads-table">
+                <div class="loading">Loading...</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="detailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Lead Details</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = window.location.origin;
+        
+        async function loadLeads() {
+            try {
+                const status = document.getElementById('filter-status').value;
+                const geo = document.getElementById('filter-geo').value;
+                const search = document.getElementById('filter-search').value;
+                
+                let url = `${API_BASE}/api/admin/leads?limit=50`;
+                if (status) url += `&status=${status}`;
+                if (geo) url += `&geo=${geo}`;
+                if (search) url += `&search=${search}`;
+                
+                const res = await fetch(url);
+                const data = await res.json();
+                const leads = data.leads || [];
+                
+                const table = document.getElementById('leads-table');
+                
+                if (leads.length === 0) {
+                    table.innerHTML = '<div class="empty">No leads found</div>';
+                    return;
+                }
+                
+                let html = `
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>GEO</th>
+                                <th>Status</th>
+                                <th>Donor IP</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                leads.forEach(lead => {
+                    const statusClass = lead.status === 'success' ? 'badge-success' :
+                                       lead.status === 'failed' ? 'badge-failed' :
+                                       lead.status === 'locked' ? 'badge-locked' : 'badge-pending';
+                    
+                    const date = new Date(lead.created_at).toLocaleString();
+                    
+                    html += `
+                        <tr>
+                            <td>${lead.id}</td>
+                            <td>${lead.firstname} ${lead.lastname}</td>
+                            <td>${lead.email}</td>
+                            <td>${lead.phone}</td>
+                            <td>${lead.geo}</td>
+                            <td><span class="badge ${statusClass}">${lead.status}</span></td>
+                            <td>${lead.donor_ip || '-'}</td>
+                            <td>${date}</td>
+                            <td><button class="details-btn" onclick='showDetails(${JSON.stringify(lead)})'>Details</button></td>
+                        </tr>
+                    `;
+                });
+                
+                html += `</tbody></table>`;
+                table.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error loading leads:', error);
+                document.getElementById('leads-table').innerHTML = 
+                    '<div class="empty">Error loading data. Check console.</div>';
+            }
+        }
+        
+        function showDetails(lead) {
+            const modal = document.getElementById('detailsModal');
+            const body = document.getElementById('modal-body');
+            
+            let html = `
+                <div class="detail-row"><div class="detail-label">Lead ID:</div><div class="detail-value">${lead.id}</div></div>
+                <div class="detail-row"><div class="detail-label">Name:</div><div class="detail-value">${lead.firstname} ${lead.lastname}</div></div>
+                <div class="detail-row"><div class="detail-label">Email:</div><div class="detail-value">${lead.email}</div></div>
+                <div class="detail-row"><div class="detail-label">Phone:</div><div class="detail-value">${lead.phone}</div></div>
+                <div class="detail-row"><div class="detail-label">GEO:</div><div class="detail-value">${lead.geo}</div></div>
+                <div class="detail-row"><div class="detail-label">Status:</div><div class="detail-value">${lead.status}</div></div>
+                <div class="detail-row"><div class="detail-label">Donor IP:</div><div class="detail-value">${lead.donor_ip || '-'}</div></div>
+                <div class="detail-row"><div class="detail-label">User Agent:</div><div class="detail-value">${lead.donor_user_agent || '-'}</div></div>
+                <div class="detail-row"><div class="detail-label">CRM Lead ID:</div><div class="detail-value">${lead.crm_lead_id || '-'}</div></div>
+                <div class="detail-row"><div class="detail-label">Injection Mode:</div><div class="detail-value">${lead.injection_mode || '-'}</div></div>
+                <div class="detail-row"><div class="detail-label">Created:</div><div class="detail-value">${new Date(lead.created_at).toLocaleString()}</div></div>
+            `;
+            
+            body.innerHTML = html;
+            modal.classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('detailsModal').classList.remove('active');
+        }
+        
+        loadLeads();
+        setInterval(loadLeads, 30000);
+    </script>
+</body>
+</html>

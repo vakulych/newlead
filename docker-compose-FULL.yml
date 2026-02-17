@@ -1,0 +1,126 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database - FULL VERSION
+  postgres:
+    image: postgres:15-alpine
+    container_name: lead_postgres
+    environment:
+      POSTGRES_USER: lead_admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-SecureDBPass123!}
+      POSTGRES_DB: lead_injector
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    networks:
+      - lead_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lead_admin -d lead_injector"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Queue
+  redis:
+    image: redis:7-alpine
+    container_name: lead_redis
+    command: redis-server --requirepass ${REDIS_PASSWORD:-SecureRedisPass123!}
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+    networks:
+      - lead_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-SecureRedisPass123!}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # FastAPI Backend - FULL VERSION
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: lead_backend
+    environment:
+      # Database
+      DATABASE_URL: postgresql://lead_admin:${DB_PASSWORD:-SecureDBPass123!}@postgres:5432/lead_injector
+      
+      # Redis
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-SecureRedisPass123!}
+      
+      # Facebook
+      FB_APP_ID: ${FB_APP_ID}
+      FB_APP_SECRET: ${FB_APP_SECRET}
+      FB_ACCESS_TOKEN: ${FB_ACCESS_TOKEN}
+      FB_VERIFY_TOKEN: ${FB_VERIFY_TOKEN:-my_secret_verify_token_2026}
+      
+      # CRM
+      CRM_API_URL: ${CRM_API_URL:-https://traffic-karat.online/api/get-form}
+      CRM_API_KEY: ${CRM_API_KEY}
+      
+      # Telegram
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
+      
+      # App
+      APP_NAME: "Lead Injector"
+      APP_VERSION: "1.0.0"
+      HOST: "0.0.0.0"
+      PORT: 8000
+      DEBUG: "false"
+      
+      # Server
+      BACKEND_URL: ${BACKEND_URL:-http://81.90.30.84}
+      
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - lead_network
+    volumes:
+      - ./backend/logs:/app/logs
+    command: >
+      sh -c "
+        echo '⏳ Waiting for services...' &&
+        sleep 10 &&
+        echo '🔨 Initializing database...' &&
+        python -m app.init_db &&
+        echo '🚀 Starting application...' &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000
+      "
+
+  # Nginx Reverse Proxy
+  nginx:
+    image: nginx:alpine
+    container_name: lead_nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./demo-white-page:/usr/share/nginx/html/white-page:ro
+      - ./admin-panel:/usr/share/nginx/html/admin-panel:ro
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - lead_network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  lead_network:
+    driver: bridge

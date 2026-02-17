@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Injector v9.5</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#e2e8f0;min-height:100vh}
+.bar{background:#1a1d2e;border-bottom:1px solid #2d3155;padding:.9rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.bar-title{font-size:1.1rem;font-weight:700;color:#a78bfa}
+.bar-status{display:flex;gap:1.25rem}
+.si{display:flex;align-items:center;gap:.35rem;font-size:.8rem;color:#94a3b8}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:#f59e0b}
+.dg{background:#10b981!important;box-shadow:0 0 5px #10b981}
+.dr{background:#ef4444!important;box-shadow:0 0 5px #ef4444}
+.wrap{max-width:1360px;margin:0 auto;padding:1.75rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.card{background:#1a1d2e;border:1px solid #2d3155;border-radius:12px;overflow:hidden}
+.full{grid-column:1/-1}
+.ch{padding:1.1rem 1.5rem;border-bottom:1px solid #2d3155;display:flex;align-items:center;gap:.75rem}
+.ch h2{font-size:.95rem;font-weight:700}
+.ch p{font-size:.72rem;color:#64748b;margin-top:.1rem}
+.ch .ico{font-size:1.4rem}
+.cb{padding:1.4rem}
+.row{margin-bottom:1.1rem}
+.row label{display:block;font-size:.75rem;font-weight:600;color:#94a3b8;margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.4px}
+.row input,.row select,.row textarea{width:100%;background:#0f1117;border:1px solid #2d3155;border-radius:7px;padding:.6rem .85rem;color:#e2e8f0;font-size:.875rem;transition:border-color .2s}
+.row input:focus,.row select:focus,.row textarea:focus{outline:none;border-color:#7c3aed}
+.row textarea{resize:vertical;min-height:56px}
+.hint{font-size:.72rem;color:#475569;margin-top:.25rem}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:.65rem 0;border-bottom:1px solid #1a2030}
+.trow:last-child{border-bottom:none}
+.tl{flex:1}
+.tl span{display:block;font-size:.85rem;font-weight:600}
+.tl small{font-size:.72rem;color:#64748b}
+.tog{position:relative;width:42px;height:22px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.sl{position:absolute;cursor:pointer;inset:0;background:#1e2235;border:1px solid #2d3155;border-radius:22px;transition:.25s}
+.sl:before{content:'';position:absolute;width:16px;height:16px;left:2px;top:2px;background:#475569;border-radius:50%;transition:.25s}
+input:checked+.sl{background:#7c3aed;border-color:#7c3aed}
+input:checked+.sl:before{transform:translateX(20px);background:#fff}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.6rem 1.1rem;border:none;border-radius:7px;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.bp{background:#7c3aed;color:#fff}.bp:hover{background:#6d28d9}
+.bs{background:#059669;color:#fff}.bs:hover{background:#047857}
+.bd{background:#dc2626;color:#fff}.bd:hover{background:#b91c1c}
+.bg{background:transparent;color:#94a3b8;border:1px solid #2d3155}.bg:hover{border-color:#7c3aed;color:#a78bfa}
+.bsm{padding:.38rem .8rem;font-size:.78rem}
+.acts{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.9rem}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:.9rem;margin-bottom:1rem}
+.scard{background:#0f1117;border:1px solid #2d3155;border-radius:9px;padding:1.1rem;text-align:center}
+.scard .n{font-size:1.9rem;font-weight:700;margin-bottom:.2rem}
+.scard .l{font-size:.7rem;color:#64748b;text-transform:uppercase;letter-spacing:.4px}
+.scard .sub{font-size:.68rem;color:#475569;margin-top:.15rem}
+.pending .n{color:#f59e0b}.mirror .n{color:#10b981}.direct .n{color:#3b82f6}.stuck .n{color:#ef4444}.rate .n{color:#a78bfa}.seeds .n{color:#f472b6}
+.sbar{background:#0f1117;border:1px solid #2d3155;border-radius:9px;padding:.9rem 1.25rem;margin:.9rem 0;display:flex;align-items:center;gap:.9rem}
+.sbar .sl2{font-size:.75rem;color:#64748b;white-space:nowrap}
+.stimer{font-size:1rem;font-weight:700;color:#f59e0b;font-family:monospace}
+.smsg{font-size:.75rem;color:#94a3b8}
+.div{height:1px;background:#2d3155;margin:1.1rem 0}
+.ibox{background:#1e293b;border:1px solid #334155;border-radius:7px;padding:.75rem .9rem;font-size:.78rem;color:#94a3b8;margin-top:.65rem}
+.wbox{background:#2d1a00;border:1px solid #78350f;border-radius:7px;padding:.75rem .9rem;font-size:.78rem;color:#fbbf24;margin-top:.65rem}
+.ebox{background:#2d0a0a;border:1px solid #7f1d1d;border-radius:7px;padding:.75rem .9rem;font-size:.78rem;color:#f87171;margin-top:.65rem}
+.sbox{background:#052e16;border:1px solid #166534;border-radius:7px;padding:.75rem .9rem;font-size:.78rem;color:#4ade80;margin-top:.65rem}
+.code{background:#0f1117;border:1px solid #2d3155;border-radius:7px;padding:.85rem;margin-top:.65rem;position:relative;font-family:monospace;font-size:.78rem;color:#a78bfa;word-break:break-all;line-height:1.5}
+.cpbtn{position:absolute;top:.45rem;right:.45rem;background:#2d3155;border:none;color:#94a3b8;padding:.28rem .65rem;border-radius:4px;font-size:.72rem;cursor:pointer}
+.cpbtn:hover{background:#3d4270;color:#e2e8f0}
+.sc{background:#0f1117;border:1px solid #2d3155;border-radius:9px;padding:1.1rem;margin-bottom:.9rem}
+.sch{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem}
+.sn{font-weight:700;color:#a78bfa}
+.sb{font-size:.68rem;padding:.18rem .55rem;border-radius:18px;background:#1e2235;color:#64748b}
+.sb.act{background:#052e16;color:#4ade80}
+.tbl{width:100%;border-collapse:collapse;margin-top:.9rem}
+.tbl th{text-align:left;padding:.55rem .9rem;font-size:.7rem;color:#64748b;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #2d3155}
+.tbl td{padding:.55rem .9rem;font-size:.82rem;border-bottom:1px solid #1a2030}
+.tbl tr:hover td{background:#1a1d2e}
+.badge{display:inline-block;padding:.18rem .55rem;border-radius:18px;font-size:.68rem;font-weight:600}
+.bp2{background:#422006;color:#fb923c}.bm{background:#052e16;color:#4ade80}.bdi{background:#1e3a5f;color:#60a5fa}.bst{background:#2d0a0a;color:#f87171}.bf{background:#2d0a0a;color:#f87171}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.mbox{background:#1a1d2e;border:1px solid #2d3155;border-radius:12px;padding:1.75rem;width:100%;max-width:480px}
+.mbox h3{font-size:1.05rem;font-weight:700;margin-bottom:1.1rem;color:#a78bfa}
+.close-modal{float:right;background:none;border:none;color:#64748b;font-size:1.2rem;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div style="display:flex;align-items:center;gap:.65rem">
+    <span style="font-size:1.4rem">🚀</span>
+    <span class="bar-title">Lead Injector v9.5</span>
+  </div>
+  <div class="bar-status">
+    <div class="si"><span class="dot dg"></span>System</div>
+    <div class="si"><span class="dot" id="dot-db"></span><span id="lbl-db">DB…</span></div>
+    <div class="si"><span class="dot" id="dot-redis"></span><span id="lbl-redis">Redis…</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+<div class="grid">
+
+<!-- BLOCK 1: SOURCE -->
+<div class="card">
+  <div class="ch"><span class="ico">📱</span><div><h2>1. Source — Источник лидов</h2><p>Подключение Meta и настройки фильтрации</p></div><span class="dot" id="dot-src" style="margin-left:auto"></span></div>
+  <div class="cb">
+    <div class="row"><label>Platform</label>
+      <select id="platform"><option value="meta">✅ Meta Instant Forms</option><option disabled>Google Ads (Soon)</option><option disabled>TikTok (Soon)</option></select>
+    </div>
+    <div class="row"><label>App ID</label><input id="app-id" placeholder="1425191295731237"><p class="hint">ID приложения Facebook</p></div>
+    <div class="row"><label>App Secret</label><input type="password" id="app-secret" placeholder="••••••••••••••••"></div>
+    <div class="row"><label>System User Access Token</label><textarea id="acc-token" rows="2" placeholder="EAAxxxxxxx..."></textarea><p class="hint">Business Manager → System Users → Generate Token</p></div>
+    <div class="row"><label>Form ID</label><input id="form-id" placeholder="ID лид-формы из Facebook Ads Manager"><p class="hint">Ads Manager → Lead Ads → форма → Form ID</p></div>
+    <div class="div"></div>
+    <div class="trow">
+      <div class="tl"><span>🔒 Strict SMS Filter</span><small>Принимать только лидов с подтвержденным SMS в Meta</small></div>
+      <label class="tog"><input type="checkbox" id="sms-filter" checked onchange="onSmsToggle()"><span class="sl"></span></label>
+    </div>
+    <div class="wbox" id="sms-warn">⚠️ SMS Filter <b>ВКЛЮЧЕН</b>. Лиды без SMS-верификации отклоняются.</div>
+    <div class="acts">
+      <button class="btn bp" onclick="saveSource()">💾 Сохранить Source</button>
+      <button class="btn bg bsm" onclick="testWebhook()">🔗 Тест Webhook</button>
+    </div>
+    <div id="src-res"></div>
+  </div>
+</div>
+
+<!-- BLOCK 2: BROKER -->
+<div class="card">
+  <div class="ch"><span class="ico">🎯</span><div><h2>2. Broker Setup — Конечная точка</h2><p>CRM-система для выгрузки лидов</p></div><span class="dot" id="dot-brk" style="margin-left:auto"></span></div>
+  <div class="cb">
+    <div class="row"><label>Broker</label>
+      <select id="broker" onchange="onBrk()">
+        <option value="traffic-karat">AlfaEngine (traffic-karat.online)</option>
+        <option value="trackbox">Trackbox</option>
+        <option value="custom">Custom CRM API</option>
+      </select>
+    </div>
+    <div class="row"><label>API Endpoint</label><input id="brk-url" value="https://traffic-karat.online/api/get-form"></div>
+    <div class="row"><label>API Key</label><input type="password" id="brk-key" placeholder="••••••••••••••••"></div>
+    <div class="div"></div>
+    <div class="acts">
+      <button class="btn bs" onclick="testBroker()">🔌 Connection Check</button>
+      <button class="btn bp" onclick="saveBroker()">💾 Сохранить</button>
+    </div>
+    <div id="brk-res"></div>
+    <div class="ibox">💡 <b>Connection Check</b> — тестовый ping к API брокера. Подтверждает готовность принимать лиды.</div>
+  </div>
+</div>
+
+<!-- BLOCK 3: STREAMS -->
+<div class="card full">
+  <div class="ch"><span class="ico">🌊</span><div><h2>3. Streams & Tracking — Воронки и Маскировка</h2><p>Создай потоки, получи JS-коды для White Page</p></div>
+    <button class="btn bp bsm" onclick="addStream()" style="margin-left:auto">+ Новый Stream</button>
+  </div>
+  <div class="cb">
+    <div id="streams"></div>
+    <div class="ibox">💡 <b>Multi-Stream:</b> Вставь несколько JS-кодов на одну White Page. Система сама разберет: лид из Формы №1 → Маска А, Формы №2 → Маска Б. Один донор — один лид. Двойных регистраций нет.</div>
+  </div>
+</div>
+
+<!-- BLOCK 4: DASHBOARD -->
+<div class="card full">
+  <div class="ch"><span class="ico">📊</span><div><h2>4. Dashboard — Мониторинг</h2><p>Реальное время · Обновление каждые 15 сек</p></div>
+    <div style="margin-left:auto;display:flex;gap:.5rem">
+      <button class="btn bg bsm" onclick="openSeedModal()">🌱 Add Test Lead</button>
+      <button class="btn bg bsm" onclick="loadStats()">🔄 Reload</button>
+      <button class="btn bd bsm" onclick="clearRedis()">🗑 Clear Queue</button>
+    </div>
+  </div>
+  <div class="cb">
+    <div class="sgrid">
+      <div class="scard pending"><div class="n" id="s-pend">—</div><div class="l">⏳ Pending</div><div class="sub">Ждут донора</div></div>
+      <div class="scard seeds"><div class="n" id="s-seeds">—</div><div class="l">🌱 Test Seeds</div><div class="sub">Тестовые лиды</div></div>
+      <div class="scard mirror"><div class="n" id="s-mir">—</div><div class="l">✅ Mirror</div><div class="sub">Через доноров</div></div>
+      <div class="scard direct"><div class="n" id="s-dir">—</div><div class="l">📤 Direct</div><div class="sub">Через прокси</div></div>
+      <div class="scard stuck"><div class="n" id="s-stk">—</div><div class="l">🚨 Stuck</div><div class="sub">&gt;15мин без транспорта</div></div>
+      <div class="scard rate"><div class="n" id="s-rate">—</div><div class="l">📈 Rate</div><div class="sub">Принято CRM</div></div>
+    </div>
+
+    <div class="sbar" id="sbar">
+      <span class="sl2">🛡 Anti-Flood:</span>
+      <span class="stimer" id="stimer">Ready</span>
+      <span class="smsg" id="smsg">Система готова к следующей инъекции</span>
+    </div>
+
+    <div class="div"></div>
+    <div style="font-size:.72rem;color:#64748b;margin-bottom:.65rem;text-transform:uppercase;letter-spacing:.4px">Pending по стримам</div>
+    <div id="stream-bd"><div style="color:#475569;font-size:.82rem">Нет данных</div></div>
+
+    <div class="div"></div>
+    <div style="font-size:.72rem;color:#64748b;margin-bottom:.65rem;text-transform:uppercase;letter-spacing:.4px">Последние лиды</div>
+    <div id="leads-tbl"><div style="color:#475569;font-size:.82rem">Загрузка…</div></div>
+  </div>
+</div>
+
+</div><!-- /grid -->
+</div><!-- /wrap -->
+
+<!-- MANUAL SEED MODAL -->
+<div class="modal" id="seed-modal">
+  <div class="mbox">
+    <button class="close-modal" onclick="closeModal()">✕</button>
+    <h3>🌱 Add Test Lead (Manual Seed)</h3>
+    <div class="row"><label>Stream</label><input id="seed-sid" value="default"><p class="hint">Stream ID из блока Streams (например: default)</p></div>
+    <div class="row"><label>First Name</label><input id="seed-fn" value="Test"></div>
+    <div class="row"><label>Last Name</label><input id="seed-ln" value="User"></div>
+    <div class="row"><label>Email</label><input id="seed-em" value="test@example.com"></div>
+    <div class="row"><label>Phone</label><input id="seed-ph" value="+380671234567"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+      <div class="row"><label>GEO</label><select id="seed-geo"><option>UA</option><option>PL</option><option>DE</option><option>CZ</option><option>RO</option></select></div>
+      <div class="row"><label>OS</label><select id="seed-os"><option>iOS</option><option>Android</option></select></div>
+    </div>
+    <div class="ibox">ℹ️ Тестовый лид добавляется в приоритетную очередь. После нажатия кнопки ниже появится инструкция как его запустить.</div>
+    <div class="acts">
+      <button class="btn bp" onclick="addSeed()">🌱 Добавить тестовый лид</button>
+      <button class="btn bg" onclick="closeModal()">Отмена</button>
+    </div>
+    <div id="seed-res"></div>
+  </div>
+</div>
+
+<script>
+var API=window.location.origin;
+var streams=[];
+var smoothT=null;
+
+// === STREAMS ===
+function addStream(d){
+  var id=d&&d.stream_id||('s'+Date.now());
+  var num=streams.length+1;
+  streams.push(id);
+  var el=document.createElement('div');
+  el.className='sc';
+  el.id='sc_'+id;
+  el.innerHTML='<div class="sch"><span class="sn" id="stit_'+id+'">Stream '+num+'</span><div style="display:flex;gap:.5rem;align-items:center"><span class="sb act" id="sbdg_'+id+'">Active</span><button class="btn bg bsm" onclick="delStream(\''+id+'\')">✕</button></div></div>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.9rem">'+
+  '<div class="row" style="margin:0"><label>Stream Name</label><input id="sn_'+id+'" value="'+(d&&d.name||'Stream '+num)+'" onchange="document.getElementById(\'stit_'+id+'\').textContent=this.value"><p class="hint">Внутреннее имя</p></div>'+
+  '<div class="row" style="margin:0"><label>Source Binding (Form ID)</label><input id="sf_'+id+'" value="'+(d&&d.form_id||'')+'" placeholder="Привяжи к Form ID из блока Source"><p class="hint">Лиды из этой формы → этот стрим</p></div>'+
+  '</div>'+
+  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-top:.9rem">'+
+  '<div class="row" style="margin:0"><label>Referer Masking</label><input id="sr_'+id+'" value="'+(d&&d.referer||'')+'" placeholder="invest-news.com"><p class="hint">Что увидит брокер как источник</p></div>'+
+  '<div class="row" style="margin:0"><label>Postback URL (Keitaro)</label><input id="sp_'+id+'" value="'+(d&&d.postback||'')+'" placeholder="http://keitaro/postback?cid={click_id}"><p class="hint">Макрос {click_id}</p></div>'+
+  '</div>'+
+  '<div class="div"></div>'+
+  '<div class="trow"><div class="tl"><span>🧪 Test Mode</span><small>Обойти WebView-проверку (?test_mode=1)</small></div><label class="tog"><input type="checkbox" id="stm_'+id+'"'+(d&&d.test_mode?' checked':'')+' ><span class="sl"></span></label></div>'+
+  '<div class="trow"><div class="tl"><span>📤 Direct Send (Backup Plan)</span><small>Авто-отправка через прокси если донор не пришел 15 мин</small></div><label class="tog"><input type="checkbox" id="sds_'+id+'" onchange="togDs(\''+id+'\',this.checked)"'+(d&&d.direct_send?' checked':'')+' ><span class="sl"></span></label></div>'+
+  '<div id="dsp_'+id+'" style="display:'+(d&&d.direct_send?'block':'none')+';margin-top:.9rem">'+
+  '<div class="row"><label>Proxy</label><input id="sprx_'+id+'" value="'+(d&&d.proxy||'')+'" placeholder="host:port:user:pass" style="font-family:monospace;font-size:.8rem"><p class="hint">Резидентский прокси. Формат: 1.2.3.4:8080:user:pass</p></div>'+
+  '<button class="btn bg bsm" onclick="chkPrx(\''+id+'\')">🔍 Check Proxy</button>'+
+  '<div id="prxr_'+id+'"></div>'+
+  '<div class="wbox">⛔ Без прокси Direct Send заблокирован. IP сервера никогда не светится брокеру.</div>'+
+  '</div>'+
+  '<div class="div"></div>'+
+  '<div class="row" style="margin:0"><label>JS-Loader Code — вставить в &lt;head&gt; White Page</label><div class="code"><button class="cpbtn" onclick="cpCode(\''+id+'\')">📋 Copy</button><span id="jsc_'+id+'">&lt;script src="'+API+'/api/js/loader.js?sid='+id+'"&gt;&lt;/script&gt;</span></div><p class="hint">Разные стримы = разные коды. Все коды можно вставить в один &lt;head&gt;.</p></div>'+
+  '<div class="acts"><button class="btn bp bsm" onclick="saveStream(\''+id+'\')">💾 Сохранить Stream</button></div><div id="str_r_'+id+'"></div>';
+  document.getElementById('streams').appendChild(el);
+}
+
+function delStream(id){if(!confirm('Удалить Stream?'))return;document.getElementById('sc_'+id)?.remove();streams=streams.filter(function(s){return s!==id;});}
+function togDs(id,on){document.getElementById('dsp_'+id).style.display=on?'block':'none';}
+function cpCode(id){navigator.clipboard.writeText(document.getElementById('jsc_'+id).textContent);var b=document.querySelector('#sc_'+id+' .cpbtn');b.textContent='✅ Copied!';setTimeout(function(){b.textContent='📋 Copy';},2000);}
+
+// === API ===
+async function saveSource(){
+  var r=document.getElementById('src-res');
+  try{
+    var res=await fetch(API+'/api/admin/source',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({platform:'meta',app_id:document.getElementById('app-id').value,app_secret:document.getElementById('app-secret').value,access_token:document.getElementById('acc-token').value,form_id:document.getElementById('form-id').value,sms_filter:document.getElementById('sms-filter').checked})});
+    if(res.ok){r.innerHTML='<div class="sbox">✅ Source сохранен! Webhook готов принимать лиды из Meta.</div>';document.getElementById('dot-src').className='dot dg';}
+    else r.innerHTML='<div class="ebox">❌ Ошибка сохранения</div>';
+  }catch(e){r.innerHTML='<div class="ebox">❌ '+e.message+'</div>';}
+}
+
+async function testWebhook(){
+  var r=document.getElementById('src-res');
+  try{
+    var res=await fetch(API+'/webhook/facebook?hub.mode=subscribe&hub.verify_token=my_secret_verify_token_2026&hub.challenge=TEST_OK');
+    var t=await res.text();
+    r.innerHTML=t==='TEST_OK'?'<div class="sbox">✅ Webhook работает! Facebook может отправлять лиды.</div>':'<div class="wbox">⚠️ Ответ: '+t+'</div>';
+  }catch(e){r.innerHTML='<div class="ebox">❌ '+e.message+'</div>';}
+}
+
+function onSmsToggle(){var on=document.getElementById('sms-filter').checked;var w=document.getElementById('sms-warn');w.className=on?'wbox':'ebox';w.innerHTML=on?'⚠️ SMS Filter <b>ВКЛЮЧЕН</b>. Лиды без SMS-верификации отклоняются.':'🚨 SMS Filter <b>ВЫКЛЮЧЕН</b>. Принимаются все лиды включая фейковые!';}
+function onBrk(){var v=document.getElementById('broker').value;if(v==='traffic-karat')document.getElementById('brk-url').value='https://traffic-karat.online/api/get-form';}
+
+async function testBroker(){
+  var r=document.getElementById('brk-res');r.innerHTML='<div class="ibox">🔄 Проверка...</div>';
+  try{
+    var res=await fetch(API+'/api/admin/test-broker',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.getElementById('brk-url').value,api_key:document.getElementById('brk-key').value})});
+    var d=await res.json();
+    if(d.success){r.innerHTML='<div class="sbox">✅ Брокер доступен! Готов принимать лиды.</div>';document.getElementById('dot-brk').className='dot dg';}
+    else{r.innerHTML='<div class="ebox">❌ '+(d.error||'Нет ответа')+'</div>';document.getElementById('dot-brk').className='dot dr';}
+  }catch(e){r.innerHTML='<div class="ebox">❌ '+e.message+'</div>';}
+}
+
+async function saveBroker(){document.getElementById('brk-res').innerHTML='<div class="sbox">✅ Broker сохранен!</div>';document.getElementById('dot-brk').className='dot dg';}
+
+async function saveStream(id){
+  var r=document.getElementById('str_r_'+id);r.innerHTML='<div class="ibox">⏳ Сохранение...</div>';
+  try{
+    var res=await fetch(API+'/api/admin/stream',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({stream_id:id,name:document.getElementById('sn_'+id).value,form_id:document.getElementById('sf_'+id).value,referer:document.getElementById('sr_'+id).value,postback:document.getElementById('sp_'+id).value,test_mode:document.getElementById('stm_'+id).checked,direct_send:document.getElementById('sds_'+id).checked,proxy:document.getElementById('sprx_'+id)?.value||''})});
+    if(res.ok){r.innerHTML='<div class="sbox">✅ Stream сохранен! Скопируй JS-код и вставь на White Page.</div>';document.getElementById('sbdg_'+id).className='sb act';}
+    else r.innerHTML='<div class="ebox">❌ Ошибка</div>';
+  }catch(e){r.innerHTML='<div class="ebox">❌ '+e.message+'</div>';}
+}
+
+async function chkPrx(id){
+  var r=document.getElementById('prxr_'+id);var p=document.getElementById('sprx_'+id).value;
+  if(!p){r.innerHTML='<div class="wbox">⚠️ Введите прокси!</div>';return;}
+  r.innerHTML='<div class="ibox">🔄 Проверка прокси...</div>';
+  try{
+    var res=await fetch(API+'/api/admin/check-proxy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({proxy:p})});
+    var d=await res.json();
+    r.innerHTML=d.success?'<div class="sbox">✅ Прокси работает! IP: '+d.ip+'</div>':'<div class="ebox">❌ '+d.error+'</div>';
+  }catch(e){r.innerHTML='<div class="ebox">❌ '+e.message+'</div>';}
+}
+
+// === DASHBOARD ===
+async function loadStats(){
+  try{
+    var [sr,hr]=await Promise.all([fetch(API+'/api/admin/stats').then(function(r){return r.json();}),fetch(API+'/health').then(function(r){return r.json();})]);
+    document.getElementById('s-pend').textContent=sr.pending_leads??0;
+    document.getElementById('s-seeds').textContent=sr.manual_seeds??0;
+    document.getElementById('s-mir').textContent=sr.mirror_success??0;
+    document.getElementById('s-dir').textContent=sr.direct_sent??0;
+    document.getElementById('s-stk').textContent=sr.stuck_leads??0;
+    var tot=(sr.success_leads||0)+(sr.failed_leads||0);
+    document.getElementById('s-rate').textContent=(tot>0?Math.round(sr.success_leads/tot*100):0)+'%';
+    document.getElementById('dot-db').className='dot '+(hr.database==='healthy'?'dg':'dr');
+    document.getElementById('lbl-db').textContent=hr.database==='healthy'?'DB OK':'DB Error';
+    document.getElementById('dot-redis').className='dot '+(hr.redis==='healthy'?'dg':'dr');
+    document.getElementById('lbl-redis').textContent=hr.redis==='healthy'?'Redis OK':'Redis Error';
+    if(sr.cooldown_remaining>0)startCooldown(sr.cooldown_remaining);
+    renderStreamBD(sr.stream_stats||{});
+    await loadLeads();
+  }catch(e){console.error(e);}
+}
+
+function renderStreamBD(stats){
+  var el=document.getElementById('stream-bd');
+  var keys=Object.keys(stats);
+  if(!keys.length){el.innerHTML='<div style="color:#475569;font-size:.82rem">Нет данных</div>';return;}
+  var h='';
+  keys.forEach(function(k){
+    var v=stats[k];
+    var q=typeof v==='object'?v.queue:v;
+    var s=typeof v==='object'?v.seeds:0;
+    h+='<div style="display:flex;justify-content:space-between;padding:.38rem 0;border-bottom:1px solid #1a2030;font-size:.82rem"><span style="color:#94a3b8">'+k+'</span><span><span class="badge bp2">'+q+' queue</span>'+(s>0?' <span class="badge" style="background:#2d1950;color:#f472b6">'+s+' seed</span>':'')+'</span></div>';
+  });
+  el.innerHTML=h;
+}
+
+async function loadLeads(){
+  try{
+    var res=await fetch(API+'/api/admin/leads?limit=10');
+    var data=await res.json();
+    var leads=data.leads||[];
+    if(!leads.length){document.getElementById('leads-tbl').innerHTML='<div style="color:#475569;font-size:.82rem">Лидов пока нет</div>';return;}
+    var h='<table class="tbl"><thead><tr><th>ID</th><th>Name</th><th>GEO</th><th>Phone</th><th>Donor IP</th><th>Status</th><th>Mode</th><th>Time</th></tr></thead><tbody>';
+    leads.forEach(function(l){
+      var sc=l.status==='success'?'bm':l.status==='pending'?'bp2':l.status==='stuck'?'bst':'bf';
+      var mode=l.injection_mode==='direct'?'<span class="badge bdi">Direct</span>':l.injection_mode==='passive'||l.injection_mode==='ghost'?'<span class="badge bm">Mirror</span>':'—';
+      h+='<tr><td style="color:#64748b">'+l.id+'</td><td>'+l.firstname+' '+l.lastname+'</td><td>'+l.geo+'</td><td>'+l.phone+'</td><td style="font-size:.72rem;color:#64748b">'+(l.donor_ip||'—')+'</td><td><span class="badge '+sc+'">'+l.status+'</span></td><td>'+mode+'</td><td style="color:#64748b">'+new Date(l.created_at).toLocaleTimeString()+'</td></tr>';
+    });
+    document.getElementById('leads-tbl').innerHTML=h+'</tbody></table>';
+  }catch(e){}
+}
+
+async function clearRedis(){
+  if(!confirm('⚠️ Очистить очередь Redis?\n\nВсе ожидающие лиды будут удалены!'))return;
+  try{await fetch(API+'/api/admin/clear-redis',{method:'POST'});alert('✅ Очередь очищена!');loadStats();}
+  catch(e){alert('❌ '+e.message);}
+}
+
+function startCooldown(sec){
+  clearInterval(smoothT);
+  document.getElementById('sbar').style.borderColor='#78350f';
+  var rem=sec;
+  smoothT=setInterval(function(){
+    rem--;
+    var m=String(Math.floor(rem/60)).padStart(2,'0'),s=String(rem%60).padStart(2,'0');
+    document.getElementById('stimer').textContent=m+':'+s;
+    document.getElementById('smsg').textContent='Система прогревает брокера. Следующая инъекция через '+rem+' сек';
+    if(rem<=0){clearInterval(smoothT);document.getElementById('stimer').textContent='Ready';document.getElementById('smsg').textContent='Система готова к следующей инъекции';document.getElementById('sbar').style.borderColor='#2d3155';}
+  },1000);
+}
+
+// === MANUAL SEED MODAL ===
+function openSeedModal(){document.getElementById('seed-modal').className='modal open';document.getElementById('seed-res').innerHTML='';}
+function closeModal(){document.getElementById('seed-modal').className='modal';}
+
+async function addSeed(){
+  var r=document.getElementById('seed-res');r.innerHTML='<div class="ibox">⏳ Добавление...</div>';
+  try{
+    var res=await fetch(API+'/api/admin/manual-seed',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({stream_id:document.getElementById('seed-sid').value,firstname:document.getElementById('seed-fn').value,lastname:document.getElementById('seed-ln').value,email:document.getElementById('seed-em').value,phone:document.getElementById('seed-ph').value,geo:document.getElementById('seed-geo').value,os:document.getElementById('seed-os').value})});
+    var d=await res.json();
+    if(d.success){
+      r.innerHTML='<div class="sbox" style="white-space:pre-wrap;line-height:1.6">✅ '+d.message+'<br><br><b>ID:</b> '+d.seed_id+'<br><b>URL для теста:</b> <a href="'+d.test_url+'" target="_blank" style="color:#a78bfa">'+d.test_url+'</a></div>';
+      loadStats();
+    }else{r.innerHTML='<div class="ebox">❌ Ошибка</div>';}
+  }catch(e){r.innerHTML='<div class="ebox">❌ '+e.message+'</div>';}
+}
+
+// INIT
+document.addEventListener('DOMContentLoaded',function(){
+  addStream({stream_id:'default',name:'Default Stream',referer:'Gasprominvest',test_mode:false,direct_send:false});
+  loadStats();
+  setInterval(loadStats,15000);
+  fetch(API+'/api/admin/smoothing-status').then(function(r){return r.json();}).then(function(d){if(d.remaining>0)startCooldown(d.remaining);}).catch(function(){});
+});
+</script>
+</body>
+</html>
